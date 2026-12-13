@@ -1,4 +1,0 @@
-{{- /* Secrets need the age key. Without it (fresh machine) this file is left empty instead of failing the apply. */ -}}
-{{- if stat (joinPath .chezmoi.homeDir ".config/age/keys.txt") -}}
-export OPENROUTER_API_KEY="{{ include ".chezmoisecrets/openrouter-api-key.age" | decrypt | trim }}"
-{{ end -}}

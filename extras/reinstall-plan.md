@@ -44,7 +44,6 @@
 From the password manager, before bootstrapping:
 
 1. SSH key → `%USERPROFILE%\.ssh\id_ed25519` (+ `.pub`)
-2. age key → `%USERPROFILE%\.config\age\keys.txt` (unlocks the secrets in this repo)
 
 ## 6. Bootstrap
 

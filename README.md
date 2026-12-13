@@ -30,7 +30,7 @@ The first run asks one question: **install packages on this machine?** Say yes o
 
 ## Secrets
 
-Nothing secret is stored in plain text. API keys live in `.chezmoisecrets/` encrypted with [age](https://age-encryption.org/); the key that unlocks them is `~/.config/age/keys.txt`, which is **not** in this repo and has to be restored from the password manager. Without it, apply still works and just skips the secrets.
+None right now, and nothing secret ever goes in here as plain text. chezmoi is set up for [age](https://age-encryption.org/) encryption: a secret added later lives in `.chezmoisecrets/` encrypted, and the key that unlocks it (`~/.config/age/keys.txt`) stays out of this repo, in the password manager.
 
 ## Day to day
 

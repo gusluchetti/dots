@@ -8,7 +8,6 @@ bin
 {{ if eq .chezmoi.os "windows" }}
 # Linux-only
 .zshrc
-.zshenv
 .config/tmux
 {{ else }}
 # Windows-only

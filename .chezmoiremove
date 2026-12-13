@@ -4,3 +4,4 @@
 .config/ranger
 .config/opencode
 .config/i3
+.zshenv
