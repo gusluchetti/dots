@@ -23,12 +23,21 @@ winget install --silent --accept-package-agreements --accept-source-agreements `
 Mozilla.Firefox PeterPawlowski.foobar2000 PeterPawlowski.foobar2000.EncoderPack `
 Hawaii_Beach.TinyNvidiaUpdateChecker
 
-# vibranceGUI has no winget package
+# vibranceGUI has no winget package. This is SteffenCarlsen's fork, which works
+# with NVIDIA and AMD drivers installed side by side.
 $vibranceDir = "$env:LOCALAPPDATA\Programs\vibranceGUI"
-$vibranceExe = "$vibranceDir\vibranceGUI.exe"
+$vibranceExe = "$vibranceDir\vibrance.GUI.exe"
 if (-not (Test-Path $vibranceExe)) {
     New-Item -ItemType Directory -Force -Path $vibranceDir | Out-Null
-    Invoke-WebRequest -Uri "https://github.com/juv/vibranceGUI/releases/download/v2.5.0/vibranceGUI.exe" -OutFile $vibranceExe -UseBasicParsing
+    $release = Invoke-RestMethod "https://api.github.com/repos/SteffenCarlsen/vibranceGUI/releases/latest"
+    $exeUrl = ($release.assets | Where-Object name -eq 'vibrance.GUI.exe').browser_download_url
+    $sumUrl = ($release.assets | Where-Object name -eq 'SHA256SUMS.txt').browser_download_url
+    Invoke-WebRequest -Uri $exeUrl -OutFile $vibranceExe -UseBasicParsing
+    $expected = ((Invoke-RestMethod $sumUrl) -split '\s+')[0]
+    if ((Get-FileHash $vibranceExe -Algorithm SHA256).Hash -ne $expected) {
+        Remove-Item $vibranceExe
+        Write-Host "vibranceGUI: checksum mismatch, download removed" -ForegroundColor Red
+    }
 }
 
 # tools from ~/.config/mise/config.toml

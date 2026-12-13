@@ -19,5 +19,5 @@ Add-StartupShortcut 'OBS Studio' 'C:\Program Files\obs-studio\bin\64bit\obs64.ex
 $tiny = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Hawaii_Beach.TinyNvidiaUpdateChecker_*\TinyNvidiaUpdateChecker.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
 Add-StartupShortcut 'TinyNvidiaUpdateChecker' $tiny.FullName '--quiet'
 
-Add-StartupShortcut 'vibranceGUI' "$env:LOCALAPPDATA\Programs\vibranceGUI\vibranceGUI.exe" '--force-nvidia'
+Add-StartupShortcut 'vibranceGUI' "$env:LOCALAPPDATA\Programs\vibranceGUI\vibrance.GUI.exe" '-minimized --adapter nvidia'
 {{ end -}}
