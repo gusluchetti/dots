@@ -3,7 +3,7 @@ My dotfiles, managed using [chezmoi](https://www.chezmoi.io/). One repo, two kin
 
 | | Arch Linux (terminal only) | Windows 11 |
 |---|---|---|
-| Shell | zsh (`.zshrc`, `.zshenv`) | PowerShell profile |
+| Shell | zsh (`.zshrc`) | PowerShell profile |
 | Shared | git, nvim, mise, eza, CS2 configs | git, nvim, mise, eza, CS2 configs |
 | Only here | tmux | Windows Terminal settings, startup shortcuts (OBS replay buffer) |
 | Packages | `scripts/arch.sh` (yay) | `scripts/windows.ps1` (winget) |
