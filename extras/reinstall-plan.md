@@ -38,46 +38,34 @@
 4. Disk Management → reassign letters D, E, H
 5. Format D: as Dev Drive (Settings → System → Storage → Disks & volumes)
 6. Pagefile on C: only
-7. CTT WinUtil pass: `irm christitus.com/win | iex`
 
-## 5. Arch WSL → D:
+## 5. Restore keys
+
+From the password manager, before bootstrapping:
+
+1. SSH key → `%USERPROFILE%\.ssh\id_ed25519` (+ `.pub`)
+2. age key → `%USERPROFILE%\.config\age\keys.txt` (unlocks the secrets in this repo)
+
+## 6. Bootstrap
 
 ```powershell
-wsl --install -d Arch
-wsl --manage Arch --move D:\wsl\arch
+winget install twpayne.chezmoi Git.Git
+chezmoi init --apply gusluchetti/dots
 ```
 
-```bash
-passwd
-echo "%wheel ALL=(ALL) ALL" > /etc/sudoers.d/wheel
-useradd -m -G wheel -s /bin/bash temakii
-passwd temakii
-tee /etc/wsl.conf <<'EOF'
-[user]
-default = temakii
-EOF
+Answer **yes** to "install packages". Runs: `windows.ps1` (winget, longest) → configs → nvim link → CS2 configs → Startup shortcuts → `mise install`. Restart when prompted, then `chezmoi apply` once more.
+
+## 7. Debloat (optional, manual)
+
+Interactive: `irm christitus.com/win | iex`.
+
+Unattended, with a preset exported from WinUtil (gear icon → Export) and saved as `extras/winutil.json`:
+
+```powershell
+iex "& { $(irm christitus.com/win) } -Config $HOME\.local\share\chezmoi\extras\winutil.json -Run"
 ```
 
-`wsl --shutdown`, reopen.
-
-## 6. Restore Archive → WSL
-
-```bash
-cd ~ && unzip /mnt/h/Archive/wsl/temakii-home.zip
-chmod 700 ~/.ssh ~/.gnupg
-chmod 600 ~/.ssh/id_ed25519 ~/.ssh/donguri ~/.ssh/config
-chmod 644 ~/.ssh/*.pub
-mkdir -p ~/.claude && mv ~/claude-credentials.json ~/.claude/.credentials.json
-```
-
-## 7. Bootstrap
-
-```bash
-sudo pacman -Syu curl git openssh
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply gusluchetti/dots --ssh
-```
-
-Runs: `arch.sh server` → `windows.ps1` (winget, longest) → configs → Startup shortcuts → `mise install` → verify. Restart when prompted, then `chezmoi apply` once more.
+Kept out of `chezmoi apply` on purpose: it needs admin and changes system settings.
 
 ## 8. Windows Restores
 
@@ -87,6 +75,6 @@ Runs: `arch.sh server` → `windows.ps1` (winget, longest) → configs → Start
 
 ## 9. First Launch
 
-1. `zsh` → zinit pulls plugins
-2. `nvim` → lazy.nvim + Mason auto-install
-3. `ssh -T git@github.com`
+1. `nvim` → lazy.nvim + Mason auto-install
+2. `ssh -T git@github.com`
+3. OBS: Settings → Output → enable Replay Buffer once; the Startup shortcut starts it on every boot

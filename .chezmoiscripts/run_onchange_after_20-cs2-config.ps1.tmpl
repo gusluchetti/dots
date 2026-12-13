@@ -1,0 +1,28 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Copies the CS2 configs into the game folder, wherever Steam installed it.
+# autoexec.cfg hash: {{ include "dot_config/cs2/autoexec.cfg" | sha256sum }}
+# nades.cfg hash:    {{ include "dot_config/cs2/nades.cfg" | sha256sum }}
+# spawns.cfg hash:   {{ include "dot_config/cs2/spawns.cfg" | sha256sum }}
+$source = Join-Path $HOME '.config\cs2'
+$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+if (-not $steam) { Write-Host 'cs2: Steam not found, skipping'; exit 0 }
+
+$libraries = @($steam)
+$vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+if (Test-Path $vdf) {
+    $libraries += Select-String -Path $vdf -Pattern '"path"\s+"([^"]+)"' |
+        ForEach-Object { $_.Matches[0].Groups[1].Value -replace '\\\\', '\' }
+}
+
+$copied = $false
+foreach ($library in $libraries) {
+    $cfg = Join-Path $library 'steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg'
+    if (Test-Path $cfg) {
+        Copy-Item (Join-Path $source '*.cfg') $cfg -Force
+        Write-Host "cs2: configs copied to $cfg" -ForegroundColor Green
+        $copied = $true
+        break
+    }
+}
+if (-not $copied) { Write-Host 'cs2: game not installed, skipping' }
+{{ end -}}

@@ -1,0 +1,15 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Neovim on Windows reads %LOCALAPPDATA%\nvim. Point it at ~/.config/nvim so
+# both systems share one config. A junction needs no admin rights.
+$target = Join-Path $HOME '.config\nvim'
+$link = Join-Path $env:LOCALAPPDATA 'nvim'
+if (Test-Path $link) {
+    $item = Get-Item $link -Force
+    if ($item.LinkType -ne 'Junction') {
+        Write-Host "nvim: $link already exists and is not a link, leaving it alone" -ForegroundColor Yellow
+    }
+} elseif (Test-Path $target) {
+    New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+    Write-Host "nvim: linked $link -> $target" -ForegroundColor Green
+}
+{{ end -}}

@@ -1,0 +1,4 @@
+{{- if and (eq .chezmoi.os "windows") .installPackages -}}
+# windows.ps1 hash: {{ include "scripts/windows.ps1" | sha256sum }}
+& "{{ .chezmoi.sourceDir }}\scripts\windows.ps1"
+{{ end -}}

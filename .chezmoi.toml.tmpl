@@ -4,6 +4,8 @@
 {{-     $isWSL = true -}}
 {{-   end -}}
 {{- end -}}
+{{- /* Asked once per machine. "true" lets apply install packages (pacman/yay or winget). */ -}}
+{{- $installPackages := promptBoolOnce . "installPackages" "Install packages on this machine (yes on a fresh install)" false -}}
 
 encryption = "age"
 
@@ -13,7 +15,7 @@ encryption = "age"
 
 [data]
     isWSL = {{ $isWSL }}
-    windowsUser = "gusta"
+    installPackages = {{ $installPackages }}
     name = "Gustavo Luchetti"
     email = "gustavo@luchetti.dev"
 

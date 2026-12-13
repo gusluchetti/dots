@@ -12,9 +12,6 @@ command -v node >/dev/null && echo "✓ node $(node -v)" || echo "✗ node"
 command -v go >/dev/null && echo "✓ go" || echo "✗ go"
 command -v rustc >/dev/null && echo "✓ rust" || echo "✗ rust"
 [[ -f ~/.ssh/id_ed25519 ]] && echo "✓ ssh key" || echo "✗ ssh key (generate or restore)"
-{{- if .isWSL }}
-[[ -L ~/.aws ]] && echo "✓ aws symlink" || echo "✗ aws symlink"
-[[ -L ~/.azure ]] && echo "✓ azure symlink" || echo "✗ azure symlink"
-{{- end }}
+[[ -f ~/.config/age/keys.txt ]] && echo "✓ age key" || echo "✗ age key (restore it, then run chezmoi apply again)"
 echo "==========================="
 {{ end -}}

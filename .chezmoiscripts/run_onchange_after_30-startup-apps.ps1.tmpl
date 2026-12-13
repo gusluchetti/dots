@@ -1,0 +1,23 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Startup shortcuts, only for apps that are already installed.
+$startup = [Environment]::GetFolderPath('Startup')
+$wsh = New-Object -ComObject WScript.Shell
+
+function Add-StartupShortcut($name, $exe, $arguments) {
+    if (-not $exe -or -not (Test-Path $exe)) { Write-Host "startup: $name not installed, skipping"; return }
+    $lnk = $wsh.CreateShortcut((Join-Path $startup "$name.lnk"))
+    $lnk.TargetPath = $exe
+    $lnk.Arguments = $arguments
+    $lnk.WorkingDirectory = Split-Path $exe
+    $lnk.Save()
+    Write-Host "startup: $name" -ForegroundColor Green
+}
+
+# OBS starts hidden in the tray with the replay buffer already running.
+Add-StartupShortcut 'OBS Studio' 'C:\Program Files\obs-studio\bin\64bit\obs64.exe' '--startreplaybuffer --disable-shutdown-check --minimize-to-tray'
+
+$tiny = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Hawaii_Beach.TinyNvidiaUpdateChecker_*\TinyNvidiaUpdateChecker.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+Add-StartupShortcut 'TinyNvidiaUpdateChecker' $tiny.FullName '--quiet'
+
+Add-StartupShortcut 'vibranceGUI' "$env:LOCALAPPDATA\Programs\vibranceGUI\vibranceGUI.exe" '--force-nvidia'
+{{ end -}}

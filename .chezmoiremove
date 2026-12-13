@@ -1,0 +1,6 @@
+# Configs this repo used to manage and no longer does.
+# chezmoi deletes these from the machine on the next apply.
+.config/newsboat
+.config/ranger
+.config/opencode
+.config/i3
