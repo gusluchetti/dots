@@ -1,5 +1,5 @@
 {{- if eq .chezmoi.os "windows" -}}
-# Copies the CS2 configs into the game folder, wherever Steam installed it.
+# Links the CS2 configs into the game folder, wherever Steam installed it.
 # autoexec.cfg hash: {{ include "dot_config/cs2/autoexec.cfg" | sha256sum }}
 # nades.cfg hash:    {{ include "dot_config/cs2/nades.cfg" | sha256sum }}
 # spawns.cfg hash:   {{ include "dot_config/cs2/spawns.cfg" | sha256sum }}
@@ -18,8 +18,20 @@ $copied = $false
 foreach ($library in $libraries) {
     $cfg = Join-Path $library 'steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg'
     if (Test-Path $cfg) {
-        Copy-Item (Join-Path $source '*.cfg') $cfg -Force
-        Write-Host "cs2: configs copied to $cfg" -ForegroundColor Green
+        # Link each file to the copy in the home folder, so an edit there is live in the game.
+        # (A hard link cannot cross drives; a symlink can, but Windows only allows it with
+        # Developer Mode on or from an admin shell. Without that, fall back to a plain copy.)
+        foreach ($file in Get-ChildItem (Join-Path $source '*.cfg')) {
+            $dest = Join-Path $cfg $file.Name
+            try {
+                if (Test-Path $dest) { Remove-Item $dest -Force }
+                New-Item -ItemType SymbolicLink -Path $dest -Target $file.FullName -ErrorAction Stop | Out-Null
+                Write-Host "cs2: linked $($file.Name)" -ForegroundColor Green
+            } catch {
+                Copy-Item $file.FullName $dest -Force
+                Write-Host "cs2: copied $($file.Name) (turn on Developer Mode and re-run to link instead)" -ForegroundColor Yellow
+            }
+        }
         $copied = $true
         break
     }
