@@ -6,6 +6,10 @@
 {{- end -}}
 {{- /* Asked once per machine. "true" lets apply install packages (pacman/yay or winget). */ -}}
 {{- $installPackages := promptBoolOnce . "installPackages" "Install packages on this machine (yes on a fresh install)" false -}}
+{{- $runDebloat := false -}}
+{{- if eq .chezmoi.os "windows" -}}
+{{-   $runDebloat = promptBoolOnce . "runDebloat" "Run the Chris Titus WinUtil debloat on this machine" false -}}
+{{- end -}}
 
 encryption = "age"
 
@@ -16,6 +20,7 @@ encryption = "age"
 [data]
     isWSL = {{ $isWSL }}
     installPackages = {{ $installPackages }}
+    runDebloat = {{ $runDebloat }}
     name = "Gustavo Luchetti"
     email = "gustavo@luchetti.dev"
 

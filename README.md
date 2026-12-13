@@ -1,14 +1,12 @@
 # dots
-My dotfiles, managed using [chezmoi](https://www.chezmoi.io/). One repo, two kinds of machine:
+My dotfiles, managed with [chezmoi](https://www.chezmoi.io/). The same repo sets up Arch Linux and Windows 11.
 
 | | Arch Linux (terminal only) | Windows 11 |
 |---|---|---|
-| Shell | zsh (`.zshrc`) | PowerShell profile |
+| Shell | zsh | PowerShell profile |
 | Shared | git, nvim, mise, eza, CS2 configs | git, nvim, mise, eza, CS2 configs |
-| Only here | tmux | Windows Terminal settings, startup shortcuts (OBS replay buffer) |
-| Packages | `scripts/arch.sh` (yay) | `scripts/windows.ps1` (winget) |
-
-chezmoi checks which system it is on and applies only that column.
+| Only here | tmux | Windows Terminal settings, startup shortcuts, WinUtil debloat |
+| Packages | `scripts/arch.sh` (pacman for the basics, then yay) | `scripts/windows.ps1` (winget) |
 
 ## New machine
 
@@ -26,23 +24,30 @@ winget install twpayne.chezmoi Git.Git
 chezmoi init --apply gusluchetti/dots
 ```
 
-The first run asks one question: **install packages on this machine?** Say yes on a fresh install and it installs everything in the package script. Say no on a machine that is already set up and it only writes config files.
+The first run asks two questions and remembers the answers:
 
-## Secrets
+1. Run the WinUtil debloat? (Windows only)
+2. Install packages?
 
-None right now, and nothing secret ever goes in here as plain text. chezmoi is set up for [age](https://age-encryption.org/) encryption: a secret added later lives in `.chezmoisecrets/` encrypted, and the key that unlocks it (`~/.config/age/keys.txt`) stays out of this repo, in the password manager.
+Answer yes to both on a fresh install. Answer no on a machine that is already set up and chezmoi only writes config files.
+
+The full Windows reinstall checklist is in [`extras/reinstall-plan.md`](extras/reinstall-plan.md).
 
 ## Day to day
 
 ```
 chezmoi edit ~/.zshrc     # edit a managed file
-chezmoi diff              # what would change on this machine
-chezmoi apply             # make it so
+chezmoi diff              # show what would change on this machine
+chezmoi apply             # apply it
 chezmoi update            # pull this repo and apply
 ```
 
-## Windows extras
+## Windows notes
 
-- CS2 configs are kept in `~/.config/cs2` and copied into the game folder on apply.
-- Neovim's Windows config folder is linked to `~/.config/nvim`.
-- Debloat is a manual step, not part of apply: see [`extras/reinstall-plan.md`](extras/reinstall-plan.md).
+- CS2 configs live in `~/.config/cs2`. The files in the game folder are symlinks to them, which needs Developer Mode turned on.
+- Neovim's Windows config folder is a link to `~/.config/nvim`.
+- The debloat step applies `extras/winutil.json` if that file exists. Without it, WinUtil opens for manual use.
+
+## Secrets
+
+There are none in this repo. chezmoi is configured for [age](https://age-encryption.org/) encryption, so a secret added later goes into `.chezmoisecrets/` encrypted. The key that decrypts it is `~/.config/age/keys.txt` and it is kept in the password manager.

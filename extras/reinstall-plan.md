@@ -52,19 +52,19 @@ winget install twpayne.chezmoi Git.Git
 chezmoi init --apply gusluchetti/dots
 ```
 
-Answer **yes** to "install packages". Runs: `windows.ps1` (winget, longest) → configs → nvim link → CS2 configs → Startup shortcuts → `mise install`. Restart when prompted, then `chezmoi apply` once more.
+Answer **yes** to both questions (debloat, install packages). Runs: WinUtil debloat (one admin prompt) → `windows.ps1` (winget, longest) → configs → nvim link → CS2 config links → Startup shortcuts → `mise install`. Restart when prompted, then `chezmoi apply` once more.
 
-## 7. Debloat (optional, manual)
+## 7. Debloat preset
 
-Interactive: `irm christitus.com/win | iex`.
+The debloat step applies `extras/winutil.json` when that file exists. To create or update it: open WinUtil (`irm christitus.com/win | iex`), pick the tweaks, gear icon → Export, save as `extras/winutil.json`, commit.
 
-Unattended, with a preset exported from WinUtil (gear icon → Export) and saved as `extras/winutil.json`:
+To run it by hand from an admin PowerShell:
 
 ```powershell
-iex "& { $(irm christitus.com/win) } -Config $HOME\.local\share\chezmoi\extras\winutil.json -Run"
+& ([ScriptBlock]::Create((irm "https://christitus.com/win"))) -Config "$HOME\.local\share\chezmoi\extras\winutil.json"
 ```
 
-Kept out of `chezmoi apply` on purpose: it needs admin and changes system settings.
+Toggles and drop-downs in WinUtil are not saved in a preset and have to be set by hand.
 
 ## 8. Windows Restores
 
