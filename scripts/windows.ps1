@@ -29,6 +29,12 @@ $needSsh = -not (Get-Command ssh -ErrorAction SilentlyContinue)
 if ($Elevated) {
     if ($needSsh) { Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online }
     foreach ($package in $missing) {
+        if ($package -eq 'Microsoft.VisualStudio.2022.BuildTools') {
+            # On its own this package installs no compiler. Add the C++ workload, which Rust and native Node modules need.
+            winget install --id $package --exact --no-upgrade --accept-package-agreements --accept-source-agreements --disable-interactivity `
+                --override '--quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended'
+            continue
+        }
         winget install --id $package --exact --no-upgrade --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
     }
     exit 0
