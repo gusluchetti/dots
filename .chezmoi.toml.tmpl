@@ -43,3 +43,9 @@ encryption = "age"
 [edit]
     watch = true
     command = "nvim"
+
+# Windows blocks .ps1 files by default. Run this repo's scripts with the policy lifted for that one process.
+# PowerShell 7 is used when installed, so scripts behave the same as in the shell that started chezmoi.
+[interpreters.ps1]
+    command = {{ if lookPath "pwsh" }}"pwsh"{{ else }}"powershell"{{ end }}
+    args = ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
