@@ -20,8 +20,9 @@ fi
 echo "%wheel ALL=(ALL) ALL" > /etc/sudoers.d/wheel
 chmod 440 /etc/sudoers.d/wheel
 
-# Default user, keeping whatever else is already in wsl.conf.
+# Default user and systemd (docker runs as a service), keeping whatever else is already in wsl.conf.
 touch /etc/wsl.conf
+grep -q '^systemd *= *true' /etc/wsl.conf || printf '\n[boot]\nsystemd=true\n' >> /etc/wsl.conf
 if grep -q '^\[user\]' /etc/wsl.conf; then
   sed -i "/^\[user\]/,/^\[/ s/^default *=.*/default=$user/" /etc/wsl.conf
   grep -q "^default=$user" /etc/wsl.conf || sed -i "/^\[user\]/a default=$user" /etc/wsl.conf
