@@ -46,7 +46,6 @@ if [ "$SHELL" != "/usr/bin/zsh" ]; then
   echo "changing shell to zsh..."
   chsh -s /usr/bin/zsh
 fi
-rm -f ~/.bash_history ~/.bash_logout ~/.bash_profile ~/.bashrc
 
 echo "installing mise-managed tools..."
 mise install

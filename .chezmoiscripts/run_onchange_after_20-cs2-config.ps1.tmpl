@@ -23,8 +23,16 @@ foreach ($library in $libraries) {
         # Developer Mode on or from an admin shell. Without that, fall back to a plain copy.)
         foreach ($file in Get-ChildItem (Join-Path $source '*.cfg')) {
             $dest = Join-Path $cfg $file.Name
+            if (Test-Path $dest) {
+                $existing = Get-Item $dest -Force
+                if ($existing.LinkType -eq 'SymbolicLink') { continue }
+                if ((Get-FileHash $dest).Hash -ne (Get-FileHash $file.FullName).Hash) {
+                    Write-Host "cs2: $dest is different from the one in ~/.config/cs2. Left as it is: merge your changes, delete it, then run chezmoi apply again." -ForegroundColor Yellow
+                    continue
+                }
+            }
             try {
-                if (Test-Path $dest) { Remove-Item $dest -Force }
+                if (Test-Path $dest) { Remove-Item $dest -Force }   # same content, safe to swap for a link
                 New-Item -ItemType SymbolicLink -Path $dest -Target $file.FullName -ErrorAction Stop | Out-Null
                 Write-Host "cs2: linked $($file.Name)" -ForegroundColor Green
             } catch {

@@ -1,0 +1,30 @@
+{{- if eq .chezmoi.os "windows" -}}
+# First apply on a machine: chezmoi replaces existing files without asking.
+# This lists the ones that already exist, saves a copy of each, and asks before going on.
+$paths = @(
+    '.gitconfig'
+    '.config\mise\config.toml'
+    '.config\git\ignore'
+    '.config\eza\theme.yml'
+    '.config\nvim'
+    '.config\cs2'
+    'Documents\PowerShell\Microsoft.PowerShell_profile.ps1'
+    'AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'
+)
+$existing = @($paths | Where-Object { Test-Path (Join-Path $HOME $_) })
+if ($existing.Count -eq 0) { exit 0 }
+
+$backup = Join-Path $HOME (".dots-backup\" + (Get-Date -Format 'yyyy-MM-dd_HHmm'))
+Write-Host "These already exist and will be replaced by the versions in the dots repo:" -ForegroundColor Yellow
+$existing | ForEach-Object { Write-Host "  $_" }
+Write-Host "A copy of each is saved to $backup first."
+try { $answer = Read-Host 'Continue? [y/N]' } catch { $answer = 'n' }
+if ($answer -notmatch '^[Yy]') { Write-Host 'Stopped. Nothing was changed.'; exit 1 }
+
+foreach ($path in $existing) {
+    $target = Join-Path $backup $path
+    New-Item -ItemType Directory -Force -Path (Split-Path $target) | Out-Null
+    Copy-Item (Join-Path $HOME $path) $target -Recurse
+}
+Write-Host "Saved to $backup" -ForegroundColor Green
+{{ end -}}
