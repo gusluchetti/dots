@@ -1,8 +1,15 @@
-# SSH
-# Already present on current Windows 11. Adding it needs admin, so only ask when it is missing.
+param([switch]$Elevated)
+
+# The winget installs run in one admin window, so Windows asks for permission once
+# and not once per installer. Everything after that runs as the normal user.
+if (-not $Elevated) {
+    $shell = (Get-Process -Id $PID).Path
+    Start-Process $shell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Elevated'
+} else {
+
+# SSH: already present on current Windows 11
 if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) {
-    Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command',
-        "Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online"
+    Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online
 }
 
 # microsoft things
@@ -26,6 +33,9 @@ winget install --silent --accept-package-agreements --accept-source-agreements `
 --disable-interactivity Valve.Steam smartfrigde.Legcord FACEITLTD.FACEITAC ppy.osu `
 Mozilla.Firefox PeterPawlowski.foobar2000 PeterPawlowski.foobar2000.EncoderPack `
 Hawaii_Beach.TinyNvidiaUpdateChecker
+
+exit 0
+}
 
 # vibranceGUI has no winget package. This is SteffenCarlsen's fork, which works
 # with NVIDIA and AMD drivers installed side by side.
