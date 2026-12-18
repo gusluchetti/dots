@@ -47,7 +47,7 @@ chezmoi update            # pull this repo and apply
 
 - CS2 configs live in `~/.config/cs2`. The files in the game folder are symlinks to them, which needs Developer Mode turned on.
 - Neovim's Windows config folder is a link to `~/.config/nvim`.
-- The WSL step installs the `archlinux` distro if it is missing, creates the user, makes it the default and runs this same repo inside it. If the distro was used as root before, it offers to copy root's files into the new home.
+- The WSL step installs the `archlinux` distro if it is missing, creates the user, makes it the default and runs this same repo inside it.
 - The debloat step applies `extras/winutil.json` if that file exists. Without it, WinUtil opens for manual use.
 
 ## Secrets
