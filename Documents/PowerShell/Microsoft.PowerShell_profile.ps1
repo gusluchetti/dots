@@ -2,11 +2,11 @@
 # Kept small and fast on purpose. Every block is skipped when its tool is not installed.
 
 # History search on Ctrl+p / Ctrl+n, like the zsh setup.
-if (Get-Module PSReadLine) {
+try {
     Set-PSReadLineKeyHandler -Chord 'Ctrl+p' -Function HistorySearchBackward
     Set-PSReadLineKeyHandler -Chord 'Ctrl+n' -Function HistorySearchForward
     Set-PSReadLineOption -HistoryNoDuplicates
-}
+} catch {}
 
 # mise: node, bun, go, rust and uv versions (see ~/.config/mise/config.toml).
 # Its shims folder on PATH does the job. "mise activate" added two seconds to every new shell.
