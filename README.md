@@ -24,12 +24,13 @@ winget install twpayne.chezmoi Git.Git
 chezmoi init --apply gusluchetti/dots
 ```
 
-The first run asks two questions and remembers the answers:
+The first run asks a few questions and remembers the answers:
 
 1. Run the WinUtil debloat? (Windows only)
-2. Install packages?
+2. Set up Arch Linux in WSL, and under which username? (Windows only)
+3. Install packages?
 
-Answer yes to both on a fresh install. Answer no on a machine that is already set up and chezmoi only writes config files.
+Answer yes to all on a fresh install. Answer no on a machine that is already set up and chezmoi only writes config files.
 
 The full Windows reinstall checklist is in [`extras/reinstall-plan.md`](extras/reinstall-plan.md).
 
@@ -46,6 +47,7 @@ chezmoi update            # pull this repo and apply
 
 - CS2 configs live in `~/.config/cs2`. The files in the game folder are symlinks to them, which needs Developer Mode turned on.
 - Neovim's Windows config folder is a link to `~/.config/nvim`.
+- The WSL step installs the `archlinux` distro if it is missing, creates the user, makes it the default and runs this same repo inside it. If the distro was used as root before, it offers to copy root's files into the new home.
 - The debloat step applies `extras/winutil.json` if that file exists. Without it, WinUtil opens for manual use.
 
 ## Secrets
