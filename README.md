@@ -26,7 +26,7 @@ chezmoi init --apply gusluchetti/dots
 
 The first run asks a few questions and remembers the answers:
 
-1. Run the WinUtil debloat? (Windows only)
+1. Run the WinUtil debloat, and with which preset? (Windows only)
 2. Set up Arch Linux in WSL, and under which username? (Windows only)
 3. Install packages?
 
@@ -48,7 +48,7 @@ chezmoi update            # pull this repo and apply
 - CS2 configs live in `~/.config/cs2`. The files in the game folder are symlinks to them, which needs Developer Mode turned on.
 - Neovim's Windows config folder is a link to `~/.config/nvim`.
 - The WSL step installs the `archlinux` distro if it is missing, creates the user, makes it the default and runs this same repo inside it.
-- The debloat step applies `extras/winutil.json` if that file exists. Without it, WinUtil opens for manual use.
+- The debloat step applies one of WinUtil's built-in presets (Standard, Minimal or Advanced, asked at init). A custom export saved as `extras/winutil.json` is used instead when it exists.
 
 ## Secrets
 

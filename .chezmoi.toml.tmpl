@@ -8,9 +8,13 @@
 {{- $installPackages := promptBoolOnce . "installPackages" "Install packages on this machine (yes on a fresh install)" false -}}
 {{- $runDebloat := false -}}
 {{- $setupWSL := false -}}
+{{- $debloatPreset := "Standard" -}}
 {{- $wslUser := "" -}}
 {{- if eq .chezmoi.os "windows" -}}
 {{-   $runDebloat = promptBoolOnce . "runDebloat" "Run the Chris Titus WinUtil debloat on this machine" false -}}
+{{-   if $runDebloat -}}
+{{-     $debloatPreset = promptChoiceOnce . "debloatPreset" "WinUtil preset" (list "Standard" "Minimal" "Advanced") "Standard" -}}
+{{-   end -}}
 {{-   $setupWSL = promptBoolOnce . "setupWSL" "Set up Arch Linux in WSL" false -}}
 {{-   if $setupWSL -}}
 {{-     $wslUser = promptStringOnce . "wslUser" "Linux username for WSL" "temakii" -}}
@@ -27,6 +31,7 @@ encryption = "age"
     isWSL = {{ $isWSL }}
     installPackages = {{ $installPackages }}
     runDebloat = {{ $runDebloat }}
+    debloatPreset = {{ $debloatPreset | quote }}
     setupWSL = {{ $setupWSL }}
     wslUser = {{ $wslUser | quote }}
     name = "Gustavo Luchetti"

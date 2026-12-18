@@ -56,7 +56,7 @@ Answer **yes** to both questions (debloat, install packages). Runs: WinUtil debl
 
 ## 7. Debloat preset
 
-The debloat step applies `extras/winutil.json` when that file exists. To create or update it: open WinUtil (`irm christitus.com/win | iex`), pick the tweaks, gear icon → Export, save as `extras/winutil.json`, commit.
+The debloat step applies the WinUtil preset chosen at init (Standard by default). To use a custom selection instead: open WinUtil (`irm christitus.com/win | iex`), pick the tweaks, gear icon → Export, save as `extras/winutil.json`, commit.
 
 To run it by hand from an admin PowerShell:
 
