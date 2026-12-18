@@ -1,5 +1,16 @@
 README.md
 .luarc.json
+.gitattributes
 extras
 scripts
 bin
+
+{{ if eq .chezmoi.os "windows" }}
+# Linux-only
+.zshrc
+.config/tmux
+{{ else }}
+# Windows-only
+Documents
+AppData
+{{ end }}

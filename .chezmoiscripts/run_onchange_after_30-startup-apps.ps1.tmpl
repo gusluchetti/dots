@@ -1,0 +1,31 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Startup shortcuts, only for apps that are already installed.
+$startup = [Environment]::GetFolderPath('Startup')
+$wsh = New-Object -ComObject WScript.Shell
+
+function Add-StartupShortcut($name, $exe, $arguments) {
+    if (-not $exe -or -not (Test-Path $exe)) { Write-Host "startup: $name not installed, skipping"; return }
+    $lnk = $wsh.CreateShortcut((Join-Path $startup "$name.lnk"))
+    $lnk.TargetPath = $exe
+    $lnk.Arguments = $arguments
+    $lnk.WorkingDirectory = Split-Path $exe
+    $lnk.Save()
+    Write-Host "startup: $name" -ForegroundColor Green
+}
+
+# OBS starts hidden in the tray with the replay buffer already running.
+Add-StartupShortcut 'OBS Studio' 'C:\Program Files\obs-studio\bin\64bit\obs64.exe' '--startreplaybuffer --disable-shutdown-check --minimize-to-tray'
+
+$tiny = Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Hawaii_Beach.TinyNvidiaUpdateChecker_*\TinyNvidiaUpdateChecker.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+Add-StartupShortcut 'TinyNvidiaUpdateChecker' $tiny.FullName '--quiet'
+
+# Other vibranceGUI copies are left alone, only reported.
+$ours = "$env:LOCALAPPDATA\Programs\vibranceGUI\vibrance.GUI.exe"
+$others = @(Get-Process | Where-Object { $_.Name -like '*vibrance*' -and $_.Path -and $_.Path -ne $ours } | ForEach-Object Path)
+$others += (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties |
+    Where-Object { $_.Value -like '*vibrance*' -and $_.Value -notlike "*$ours*" } | ForEach-Object { "autostart entry: $($_.Value)" }
+$others += Get-ChildItem $startup -Filter '*vibrance*.lnk' | Where-Object { $wsh.CreateShortcut($_.FullName).TargetPath -ne $ours } | ForEach-Object { "startup shortcut: $($_.FullName)" }
+$others | Select-Object -Unique | ForEach-Object { Write-Host "vibranceGUI: you already have another copy set up ($_). Remove it so only the new one runs." -ForegroundColor Yellow }
+
+Add-StartupShortcut 'vibranceGUI' "$env:LOCALAPPDATA\Programs\vibranceGUI\vibrance.GUI.exe" '-minimized --adapter nvidia'
+{{ end -}}

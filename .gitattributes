@@ -1,0 +1,5 @@
+# Keep Unix line endings on every machine, so shell scripts and hashes match.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.age binary

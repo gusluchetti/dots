@@ -1,0 +1,26 @@
+{{- if and (eq .chezmoi.os "windows") .setupWSL -}}
+# Arch Linux in WSL, set up with a normal user and these same dotfiles.
+# wsl.sh hash: {{ include "scripts/wsl.sh" | sha256sum }}
+$env:WSL_UTF8 = 1
+$distro = 'archlinux'
+$user = '{{ .wslUser }}'
+
+if (-not ((wsl -l -q) -contains $distro)) {
+    Write-Host "wsl: installing $distro" -ForegroundColor Cyan
+    wsl --install -d $distro --no-launch
+    if (-not ((wsl -l -q) -contains $distro)) {
+        Write-Host 'wsl: install did not finish (a restart may be needed). Run chezmoi apply again afterwards.' -ForegroundColor Yellow
+        exit 0
+    }
+}
+
+# The setup script runs inside the distro as root, read straight from this repo.
+$script = '{{ .chezmoi.sourceDir }}/scripts/wsl.sh' -replace '\\', '/'
+$script = '/mnt/' + $script.Substring(0, 1).ToLower() + $script.Substring(2)
+wsl -d $distro -u root -- bash $script $user
+if ($LASTEXITCODE -ne 0) { Write-Host 'wsl: setup failed, see above' -ForegroundColor Red; exit 1 }
+
+# Restart the distro so the new default user takes effect.
+wsl --terminate $distro
+Write-Host "wsl: done. Open a new $distro tab to log in as $user." -ForegroundColor Green
+{{ end -}}

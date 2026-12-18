@@ -1,0 +1,48 @@
+{{- if eq .chezmoi.os "windows" -}}
+# Links the CS2 configs into the game folder, wherever Steam installed it.
+# autoexec.cfg hash: {{ include "dot_config/cs2/autoexec.cfg" | sha256sum }}
+# nades.cfg hash:    {{ include "dot_config/cs2/nades.cfg" | sha256sum }}
+# spawns.cfg hash:   {{ include "dot_config/cs2/spawns.cfg" | sha256sum }}
+$source = Join-Path $HOME '.config\cs2'
+$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+if (-not $steam) { Write-Host 'cs2: Steam not found, skipping'; exit 0 }
+
+$libraries = @($steam)
+$vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+if (Test-Path $vdf) {
+    $libraries += Select-String -Path $vdf -Pattern '"path"\s+"([^"]+)"' |
+        ForEach-Object { $_.Matches[0].Groups[1].Value -replace '\\\\', '\' }
+}
+
+$copied = $false
+foreach ($library in $libraries) {
+    $cfg = Join-Path $library 'steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg'
+    if (Test-Path $cfg) {
+        # Link each file to the copy in the home folder, so an edit there is live in the game.
+        # (A hard link cannot cross drives; a symlink can, but Windows only allows it with
+        # Developer Mode on or from an admin shell. Without that, fall back to a plain copy.)
+        foreach ($file in Get-ChildItem (Join-Path $source '*.cfg')) {
+            $dest = Join-Path $cfg $file.Name
+            if (Test-Path $dest) {
+                $existing = Get-Item $dest -Force
+                if ($existing.LinkType -eq 'SymbolicLink') { continue }
+                if ((Get-FileHash $dest).Hash -ne (Get-FileHash $file.FullName).Hash) {
+                    Write-Host "cs2: $dest is different from the one in ~/.config/cs2. Left as it is: merge your changes, delete it, then run chezmoi apply again." -ForegroundColor Yellow
+                    continue
+                }
+            }
+            try {
+                if (Test-Path $dest) { Remove-Item $dest -Force }   # same content, safe to swap for a link
+                New-Item -ItemType SymbolicLink -Path $dest -Target $file.FullName -ErrorAction Stop | Out-Null
+                Write-Host "cs2: linked $($file.Name)" -ForegroundColor Green
+            } catch {
+                Copy-Item $file.FullName $dest -Force
+                Write-Host "cs2: copied $($file.Name) (turn on Developer Mode and re-run to link instead)" -ForegroundColor Yellow
+            }
+        }
+        $copied = $true
+        break
+    }
+}
+if (-not $copied) { Write-Host 'cs2: game not installed, skipping' }
+{{ end -}}

@@ -1,0 +1,13 @@
+{{- if and (eq .chezmoi.os "windows") .runDebloat -}}
+# Chris Titus WinUtil, first thing on a new machine. Opens one admin prompt.
+# Applies one of WinUtil's own presets (asked at init). A custom export saved as
+# extras/winutil.json takes priority over the preset.
+{{- $preset := joinPath .chezmoi.sourceDir "extras" "winutil.json" }}
+{{- if stat $preset }}
+# preset hash: {{ include "extras/winutil.json" | sha256sum }}
+$command = "& ([ScriptBlock]::Create((irm 'https://christitus.com/win'))) -Config '{{ $preset }}'"
+{{- else }}
+$command = "& ([ScriptBlock]::Create((irm 'https://christitus.com/win'))) -Preset {{ .debloatPreset }}"
+{{- end }}
+Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', $command
+{{ end -}}
