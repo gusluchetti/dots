@@ -1,0 +1,6 @@
+{{- if and (eq .chezmoi.os "linux") .installPackages -}}
+#!/bin/bash
+# Runs after the config file is written, and again whenever it changes.
+# mise config hash: {{ include "dot_config/mise/config.toml" | sha256sum }}
+command -v mise >/dev/null && mise install
+{{ end -}}

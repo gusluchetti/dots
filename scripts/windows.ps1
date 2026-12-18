@@ -54,8 +54,4 @@ if (-not (Test-Path $vibranceExe)) {
     }
 }
 
-# tools from ~/.config/mise/config.toml
-$env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
-if (Get-Command mise -ErrorAction SilentlyContinue) { mise install }
-
 echo "`nWindows app installation complete. A restart may be needed."

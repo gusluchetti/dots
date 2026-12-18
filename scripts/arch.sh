@@ -47,7 +47,4 @@ if [ "$SHELL" != "/usr/bin/zsh" ]; then
   chsh -s /usr/bin/zsh
 fi
 
-echo "installing mise-managed tools..."
-mise install
-
 echo "done! open a new terminal for zsh."
