@@ -1,5 +1,9 @@
 # SSH
-Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online
+# Already present on current Windows 11. Adding it needs admin, so only ask when it is missing.
+if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) {
+    Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Command',
+        "Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online"
+}
 
 # microsoft things
 winget install --silent --accept-package-agreements --accept-source-agreements `
@@ -9,7 +13,7 @@ Microsoft.PowerToys Microsoft.VisualStudio.2022.BuildTools
 # main
 winget install --silent --accept-package-agreements --accept-source-agreements `
 --disable-interactivity gerardog.gsudo aria2.aria2 Git.Git GitHub.cli `
-twpayne.chezmoi jdx.mise FiloSottile.age eza-community.eza `
+jdx.mise FiloSottile.age eza-community.eza `
 Neovim.Neovim 7zip.7zip VideoLAN.VLC Anki.Anki Klocman.BulkCrapUninstaller `
 MoritzBunkus.MKVToolNix AntibodySoftware.WizTree AntibodySoftware.WizFile `
 HandBrake.HandBrake.CLI Obsidian.Obsidian Wagnardsoft.DisplayDriverUninstaller `
