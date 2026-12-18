@@ -1,8 +1,6 @@
 {{- if eq .chezmoi.os "windows" -}}
 # Links the CS2 configs into the game folder, wherever Steam installed it.
-# autoexec.cfg hash: {{ include "dot_config/cs2/autoexec.cfg" | sha256sum }}
-# nades.cfg hash:    {{ include "dot_config/cs2/nades.cfg" | sha256sum }}
-# spawns.cfg hash:   {{ include "dot_config/cs2/spawns.cfg" | sha256sum }}
+# Runs on every apply, so a link that was deleted or never made is put back. Quiet when all is in place.
 $source = Join-Path $HOME '.config\cs2'
 $steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
 if (-not $steam) { Write-Host 'cs2: Steam not found, skipping'; exit 0 }

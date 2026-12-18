@@ -1,40 +1,47 @@
 param([switch]$Elevated)
 
-# The winget installs run in one admin window, so Windows asks for permission once
-# and not once per installer. Everything after that runs as the normal user.
-if (-not $Elevated) {
-    $shell = (Get-Process -Id $PID).Path
-    Start-Process $shell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Elevated'
-} else {
+$packages = @(
+    # microsoft things
+    'Microsoft.PowerShell', 'Microsoft.Office', 'Microsoft.PowerToys', 'Microsoft.VisualStudio.2022.BuildTools'
 
-# SSH: already present on current Windows 11
-if (-not (Get-Command ssh -ErrorAction SilentlyContinue)) {
-    Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online
+    # main
+    'gerardog.gsudo', 'aria2.aria2', 'Git.Git', 'GitHub.cli', 'jdx.mise', 'FiloSottile.age', 'eza-community.eza'
+    'Neovim.Neovim', '7zip.7zip', 'VideoLAN.VLC', 'Anki.Anki', 'Klocman.BulkCrapUninstaller'
+    'MoritzBunkus.MKVToolNix', 'AntibodySoftware.WizTree', 'AntibodySoftware.WizFile'
+    'HandBrake.HandBrake.CLI', 'Obsidian.Obsidian', 'Wagnardsoft.DisplayDriverUninstaller'
+    'OBSProject.OBSStudio', 'Guru3D.Afterburner', 'Guru3D.RTSS', 'MatthiasZronek.BenchMate'
+    'OPAutoClicker.OPAutoClicker', 'Logitech.OnboardMemoryManager', 'IrfanSkiljan.IrfanView'
+    'xanderfrangos.twinkletray'
+
+    # misc
+    'Valve.Steam', 'smartfrigde.Legcord', 'FACEITLTD.FACEITAC', 'ppy.osu', 'Mozilla.Firefox'
+    'Hawaii_Beach.TinyNvidiaUpdateChecker'
+)
+
+# Only what is missing gets installed. Installed apps are left alone, not upgraded.
+$export = Join-Path $env:TEMP 'dots-winget-export.json'
+winget export -o $export --accept-source-agreements --disable-interactivity | Out-Null
+$installed = @((Get-Content $export -Raw | ConvertFrom-Json).Sources.Packages.PackageIdentifier)
+Remove-Item $export -ErrorAction SilentlyContinue
+$missing = @($packages | Where-Object { $_ -notin $installed })
+$needSsh = -not (Get-Command ssh -ErrorAction SilentlyContinue)
+
+if ($Elevated) {
+    if ($needSsh) { Get-WindowsCapability -Online -Name 'OpenSSH.Client*' | Add-WindowsCapability -Online }
+    foreach ($package in $missing) {
+        winget install --id $package --exact --no-upgrade --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+    }
+    exit 0
 }
 
-# microsoft things
-winget install --silent --accept-package-agreements --accept-source-agreements `
---disable-interactivity Microsoft.PowerShell Microsoft.Office `
-Microsoft.PowerToys Microsoft.VisualStudio.2022.BuildTools
-
-# main
-winget install --silent --accept-package-agreements --accept-source-agreements `
---disable-interactivity gerardog.gsudo aria2.aria2 Git.Git GitHub.cli `
-jdx.mise FiloSottile.age eza-community.eza `
-Neovim.Neovim 7zip.7zip VideoLAN.VLC Anki.Anki Klocman.BulkCrapUninstaller `
-MoritzBunkus.MKVToolNix AntibodySoftware.WizTree AntibodySoftware.WizFile `
-HandBrake.HandBrake.CLI Obsidian.Obsidian Wagnardsoft.DisplayDriverUninstaller `
-OBSProject.OBSStudio Guru3D.Afterburner Guru3D.RTSS MatthiasZronek.BenchMate `
-OPAutoClicker.OPAutoClicker Logitech.OnboardMemoryManager IrfanSkiljan.IrfanView `
-xanderfrangos.twinkletray
-
-# misc
-winget install --silent --accept-package-agreements --accept-source-agreements `
---disable-interactivity Valve.Steam smartfrigde.Legcord FACEITLTD.FACEITAC ppy.osu `
-Mozilla.Firefox PeterPawlowski.foobar2000 PeterPawlowski.foobar2000.EncoderPack `
-Hawaii_Beach.TinyNvidiaUpdateChecker
-
-exit 0
+# The installs run in one admin window, so Windows asks for permission once
+# and not once per installer. With nothing to install there is no prompt at all.
+if ($missing.Count -eq 0 -and -not $needSsh) {
+    Write-Host 'winget: everything on the list is already installed'
+} else {
+    Write-Host "winget: installing $($missing -join ', ')"
+    $shell = (Get-Process -Id $PID).Path
+    Start-Process $shell -Verb RunAs -Wait -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Elevated'
 }
 
 # vibranceGUI has no winget package. This is SteffenCarlsen's fork, which works
