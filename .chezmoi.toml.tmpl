@@ -8,12 +8,12 @@
 {{- $installPackages := promptBoolOnce . "installPackages" "Install packages on this machine (yes on a fresh install)" false -}}
 {{- $runDebloat := false -}}
 {{- $setupWSL := false -}}
-{{- $debloatPreset := "Standard" -}}
+{{- $debloatPreset := "Advanced" -}}
 {{- $wslUser := "" -}}
 {{- if eq .chezmoi.os "windows" -}}
 {{-   $runDebloat = promptBoolOnce . "runDebloat" "Run the Chris Titus WinUtil debloat on this machine" false -}}
 {{-   if $runDebloat -}}
-{{-     $debloatPreset = promptChoiceOnce . "debloatPreset" "WinUtil preset" (list "Standard" "Minimal" "Advanced") "Standard" -}}
+{{-     $debloatPreset = promptChoiceOnce . "debloatPreset" "WinUtil preset" (list "Standard" "Minimal" "Advanced") "Advanced" -}}
 {{-   end -}}
 {{-   $setupWSL = promptBoolOnce . "setupWSL" "Set up Arch Linux in WSL" false -}}
 {{-   if $setupWSL -}}
