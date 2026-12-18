@@ -5,6 +5,7 @@ My dotfiles, managed with [chezmoi](https://www.chezmoi.io/). The same repo sets
 |---|---|---|
 | Shell | zsh | PowerShell profile |
 | Shared | git, nvim, mise, eza, CS2 configs | git, nvim, mise, eza, CS2 configs |
+| Containers | docker, buildx, compose; your user is in the `docker` group | none (use the WSL one) |
 | Only here | tmux | Windows Terminal settings, startup shortcuts, WinUtil debloat |
 | Packages | `scripts/arch.sh` (pacman for the basics, then yay) | `scripts/windows.ps1` (winget) |
 
