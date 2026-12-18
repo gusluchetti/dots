@@ -1,16 +1,18 @@
 # PowerShell runs this file every time a new shell opens: the same job .zshrc does on Linux.
-# Kept small on purpose. Every block is skipped when its tool is not installed.
+# Kept small and fast on purpose. Every block is skipped when its tool is not installed.
 
 # History search on Ctrl+p / Ctrl+n, like the zsh setup.
-if (Get-Module -ListAvailable PSReadLine) {
+try {
     Set-PSReadLineKeyHandler -Chord 'Ctrl+p' -Function HistorySearchBackward
     Set-PSReadLineKeyHandler -Chord 'Ctrl+n' -Function HistorySearchForward
     Set-PSReadLineOption -HistoryNoDuplicates
-}
+} catch {}
 
 # mise: node, bun, go, rust and uv versions (see ~/.config/mise/config.toml).
-if (Get-Command mise -ErrorAction SilentlyContinue) {
-    mise activate pwsh | Out-String | Invoke-Expression
+# Its shims folder on PATH does the job. "mise activate" added two seconds to every new shell.
+$miseShims = Join-Path $env:LOCALAPPDATA 'mise\shims'
+if ((Test-Path $miseShims) -and ($env:Path -notlike "*$miseShims*")) {
+    $env:Path = "$miseShims;$env:Path"
 }
 
 # eza: same listing aliases as on Linux.
