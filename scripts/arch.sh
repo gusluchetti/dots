@@ -40,14 +40,11 @@ if ! [ -x "$(type -p yay)" ]; then
 fi
 
 echo "downloading all packages..."
-yay -Syu --noconfirm --needed "${pkgs[@]}"
+yay -Syu --sudoloop --noconfirm --needed "${pkgs[@]}"
 
 if [ "$SHELL" != "/usr/bin/zsh" ]; then
   echo "changing shell to zsh..."
   chsh -s /usr/bin/zsh
 fi
-
-echo "installing mise-managed tools..."
-mise install
 
 echo "done! open a new terminal for zsh."

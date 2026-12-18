@@ -29,6 +29,12 @@ else
   printf '\n[user]\ndefault=%s\n' "$user" >> /etc/wsl.conf
 fi
 
+# The package install calls sudo many times. Let it through without a password
+# while this script runs, and take that back when it ends, however it ends.
+echo "$user ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/00-dots-setup
+chmod 440 /etc/sudoers.d/00-dots-setup
+trap 'rm -f /etc/sudoers.d/00-dots-setup' EXIT
+
 echo "wsl: applying dotfiles as $user..."
 sudo -u "$user" -H chezmoi init --apply gusluchetti/dots \
   --promptBool "Install packages on this machine (yes on a fresh install)=true"

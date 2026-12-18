@@ -10,7 +10,9 @@ HISTSIZE=10000
 SAVEHIST=$HISTSIZE
 HISTDUP=erase
 
-if [ ! -d "$ZINIT_HOME" ]; then
+# Check for the file, not the folder: an interrupted download leaves an empty folder behind.
+if [ ! -f "$ZINIT_HOME/zinit.zsh" ]; then
+   rm -rf "$ZINIT_HOME"
    mkdir -p "$(dirname $ZINIT_HOME)"
    git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
 fi
