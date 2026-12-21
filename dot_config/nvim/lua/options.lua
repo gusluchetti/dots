@@ -67,3 +67,10 @@ vim.opt.wildignore:append { '*/node_modules/*' }
 vim.opt.inccommand = 'split'
 vim.opt.cursorline = true
 vim.opt.scrolloff = 10
+
+-- inline diagnostics (off by default since Neovim 0.11)
+vim.diagnostic.config({
+	virtual_text = true,
+	severity_sort = true,
+	float = { border = "rounded", source = true },
+})
