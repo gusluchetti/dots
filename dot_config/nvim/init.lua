@@ -7,13 +7,13 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- disable netrw, since we're using nvim-tree
+-- disable netrw, since we're using neo-tree
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
 vim.api.nvim_create_autocmd("TextYankPost", {
 	desc = "Highlight when yanking (copying) text",
-	group = vim.api.nvim_create_augroup("kickstart-highlight-yank", { clear = true }),
+	group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
 	callback = function()
 		vim.hl.on_yank()
 	end,
@@ -26,8 +26,29 @@ if not vim.uv.fs_stat(lazypath) then
 end ---@diagnostic disable-next-line: undefined-field
 vim.opt.rtp:prepend(lazypath)
 
-local plugins = require("plugins")
-require("lazy").setup(plugins)
-
-require("keymaps")
 require("options")
+require("keymaps")
+
+require("lazy").setup({ { import = "plugins" } }, {
+	install = { colorscheme = { "gruvbox" } },
+	rocks = { enabled = false },
+	change_detection = { notify = false },
+	ui = {
+		-- no Nerd Font: plain unicode icons
+		icons = vim.g.have_nerd_font and {} or {
+			cmd = "⌘",
+			config = "🛠",
+			event = "📅",
+			ft = "📂",
+			init = "⚙",
+			keys = "🗝",
+			plugin = "🔌",
+			runtime = "💻",
+			require = "🌙",
+			source = "📄",
+			start = "🚀",
+			task = "📌",
+			lazy = "💤 ",
+		},
+	},
+})
