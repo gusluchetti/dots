@@ -1,0 +1,14 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Claude Code writes to this file too: only add these deny rules, keep everything else. */ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin | trim }}{{ $settings = fromJson .chezmoi.stdin }}{{ end -}}
+{{- $deny := dig "permissions" "deny" (list) $settings -}}
+{{- $deny = concat $deny (list "Read(//**/.env)" "Read(//**/.env.local)" "Read(~/.ssh/**)") -}}
+{{- $tools := list "Bash" -}}
+{{- if eq .chezmoi.os "windows" }}{{ $tools = list "Bash" "PowerShell" }}{{ end -}}
+{{- range $tool := $tools -}}
+{{-   range list "git * --hard*" "git checkout -- *" "git restore *" "git clean *" "git stash drop *" -}}
+{{-     $deny = append $deny (printf "%s(%s)" $tool .) -}}
+{{-   end -}}
+{{- end -}}
+{{- $settings | setValueAtPath "permissions.deny" (uniq $deny) | toPrettyJson }}

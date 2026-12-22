@@ -4,9 +4,9 @@ My dotfiles, managed with [chezmoi](https://www.chezmoi.io/). The same repo sets
 | | Arch Linux (terminal only) | Windows 11 |
 |---|---|---|
 | Shell | zsh | PowerShell profile |
-| Shared | git, nvim, mise, eza, CS2 configs | git, nvim, mise, eza, CS2 configs |
+| Shared | git, nvim, mise, eza, Claude Code | git, nvim, mise, eza, Claude Code |
 | Containers | docker, buildx, compose; your user is in the `docker` group | none (use the WSL one) |
-| Only here | tmux | Windows Terminal settings, startup shortcuts, WinUtil debloat |
+| Only here | tmux | CS2 configs, Windows Terminal settings, startup shortcuts, WinUtil debloat |
 | Packages | `scripts/arch.sh` (pacman for the basics, then yay) | `scripts/windows.ps1` (winget) |
 
 ## New machine
