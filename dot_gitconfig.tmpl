@@ -7,6 +7,10 @@
 	editor = nvim
 [pull]
 	rebase = true
+[push]
+	autoSetupRemote = true
+[branch]
+	autoSetupMerge = simple
 {{- if eq .chezmoi.os "windows" }}
 [filter "lfs"]
 	clean = git-lfs clean -- %f
