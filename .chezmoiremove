@@ -1,2 +1,4 @@
 # Replaced by .config/nvim/lua/plugins/
 .config/nvim/lua/plugins.lua
+# The sessionizer keeps repos now, not folders to search
+.local/state/tmux-sessionizer/dirs
