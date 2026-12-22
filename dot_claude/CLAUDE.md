@@ -1,3 +1,3 @@
-- Keep labels, titles and UI text to a word or two. No explanatory wording.
+- Every piece of on-screen text must fight for its existence. Labels and titles get a word or two, no explanatory wording.
 - Work on the cutting edge: latest versions, no backwards compatibility unless I ask for it.
 - When you replace code or config, keep the old version only until the new one works, then delete it.
