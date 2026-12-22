@@ -30,6 +30,11 @@ else
   printf '\n[user]\ndefault=%s\n' "$user" >> /etc/wsl.conf
 fi
 
+# Keeps Windows .exe files runnable (Neovim's clipboard needs win32yank.exe). WSL only re-registers
+# them through systemd-binfmt, which systemd skips while binfmt.d is empty.
+mkdir -p /etc/binfmt.d
+echo ':WSLInterop:M::MZ::/init:P' > /etc/binfmt.d/WSLInterop.conf
+
 # The package install calls sudo many times. Let it through without a password
 # while this script runs, and take that back when it ends, however it ends.
 echo "$user ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/00-dots-setup
