@@ -1,5 +1,16 @@
 -- Language servers, completion and formatting. Servers are installed on first use: see
 -- lua/ondemand.lua for which filetype pulls in what.
+
+-- Project config always applies. A repo that does not follow its own formatter can opt out of
+-- format on save and prettier diagnostics: git config nvim.relaxed true
+local function relaxed(root)
+	if not root then
+		return false
+	end
+	local out = vim.system({ "git", "-C", root, "config", "--type=bool", "nvim.relaxed" }, { text = true }):wait()
+	return vim.trim(out.stdout or "") == "true"
+end
+
 return {
 	{ -- server definitions only (lsp/*.lua); nothing is set up through it
 		"neovim/nvim-lspconfig",
@@ -49,6 +60,16 @@ return {
 						},
 					},
 				},
+			})
+
+			vim.lsp.config("eslint", {
+				on_init = function(client)
+					if relaxed(client.root_dir) then
+						client.settings = vim.tbl_deep_extend("force", client.settings, {
+							rulesCustomizations = { { rule = "prettier/prettier", severity = "off" } },
+						})
+					end
+				end,
 			})
 
 			vim.api.nvim_create_autocmd("LspAttach", {
@@ -170,7 +191,7 @@ return {
 			notify_on_error = false,
 			format_on_save = function(bufnr)
 				local disable_filetypes = { c = true, cpp = true }
-				if disable_filetypes[vim.bo[bufnr].filetype] then
+				if disable_filetypes[vim.bo[bufnr].filetype] or relaxed(vim.fs.root(bufnr, ".git")) then
 					return nil
 				end
 				return { timeout_ms = 500, lsp_format = "fallback" }
