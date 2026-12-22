@@ -6,6 +6,8 @@ else
     s_dirs=()
     [[ -d ~/Github ]] && s_dirs+=(~/Github)
     [[ -d ~/projects ]] && s_dirs+=(~/projects)
+    [[ -d ~/repos ]] && s_dirs+=(~/repos)
+    s_repo=$(git rev-parse --show-toplevel 2> /dev/null)
 
     # folders remembered on this machine, one per line
     s_saved=${XDG_STATE_HOME:-$HOME/.local/state}/tmux-sessionizer/dirs
@@ -18,7 +20,7 @@ else
     # none: offer to remember the current folder, or the one holding the current repo
     if [[ ${#s_dirs[@]} -eq 0 ]]; then
         s_dir=$PWD
-        s_repo=$(git rev-parse --show-toplevel 2> /dev/null) && s_dir=$(dirname "$s_repo")
+        [[ -n $s_repo ]] && s_dir=$(dirname "$s_repo")
 
         if [[ $s_dir == "$HOME" || $s_dir == / || -z $(find "$s_dir" -maxdepth 3 -name '.git' -print -quit 2> /dev/null) ]]; then
             echo "No project directories found"
@@ -34,7 +36,11 @@ else
         s_dirs+=("$s_dir")
     fi
 
-    s_path=$(find "${s_dirs[@]}" -maxdepth 3 -name '.git' | xargs -I{} dirname {} | fzf --height 50% --reverse)
+    # the current repo first, wherever it is; folders can overlap, so each repo once
+    s_path=$({
+        [[ -n $s_repo ]] && echo "$s_repo"
+        find "${s_dirs[@]}" -maxdepth 3 -name '.git' | xargs -I{} dirname {}
+    } | awk '!seen[$0]++' | fzf --height 50% --reverse)
 fi
 
 if [[ -z $s_path ]]; then
