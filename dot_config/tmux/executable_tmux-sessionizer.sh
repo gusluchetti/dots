@@ -1,46 +1,49 @@
 #!/usr/bin/env bash
+# Running this inside a repo adds it to the list. ctrl-x in the list removes one.
+
+s_list=${XDG_STATE_HOME:-$HOME/.local/state}/tmux-sessionizer/repos
+mkdir -p "$(dirname "$s_list")"
+touch "$s_list"
+
+forget() {
+    local rest
+    rest=$(grep -vxF -- "$1" "$s_list")
+    printf '%s' "${rest:+$rest$'\n'}" > "$s_list"
+}
+
+# latest first
+remember() {
+    forget "$1"
+    local rest
+    rest=$(< "$s_list")
+    printf '%s\n' "$1" ${rest:+"$rest"} > "$s_list"
+}
+
+# a folder that is gone is hidden, not removed: its drive may just not be mounted
+list() {
+    while IFS= read -r s_dir; do
+        [[ -d $s_dir ]] && echo "$s_dir"
+    done < "$s_list"
+}
+
+case $1 in
+    --forget) forget "$2"; exit ;;
+    --list) list; exit ;;
+esac
 
 if [[ $# -eq 1 ]]; then
     s_path=$1
 else
-    s_dirs=()
-    [[ -d ~/Github ]] && s_dirs+=(~/Github)
-    [[ -d ~/projects ]] && s_dirs+=(~/projects)
-    [[ -d ~/repos ]] && s_dirs+=(~/repos)
-    s_repo=$(git rev-parse --show-toplevel 2> /dev/null)
+    s_repo=$(git rev-parse --show-toplevel 2> /dev/null) && remember "$s_repo"
 
-    # folders remembered on this machine, one per line
-    s_saved=${XDG_STATE_HOME:-$HOME/.local/state}/tmux-sessionizer/dirs
-    if [[ -f $s_saved ]]; then
-        while IFS= read -r s_dir; do
-            [[ -d $s_dir ]] && s_dirs+=("$s_dir")
-        done < "$s_saved"
+    if [[ -z $(list) ]]; then
+        echo "No repos yet"
+        exit 0
     fi
 
-    # none: offer to remember the current folder, or the one holding the current repo
-    if [[ ${#s_dirs[@]} -eq 0 ]]; then
-        s_dir=$PWD
-        [[ -n $s_repo ]] && s_dir=$(dirname "$s_repo")
-
-        if [[ $s_dir == "$HOME" || $s_dir == / || -z $(find "$s_dir" -maxdepth 3 -name '.git' -print -quit 2> /dev/null) ]]; then
-            echo "No project directories found"
-            exit 0
-        fi
-
-        read -rn1 -p "Use ${s_dir/#"$HOME"/\~}? [y/N] " s_reply
-        echo
-        [[ $s_reply == [yY] ]] || exit 0
-
-        mkdir -p "$(dirname "$s_saved")"
-        echo "$s_dir" >> "$s_saved"
-        s_dirs+=("$s_dir")
-    fi
-
-    # the current repo first, wherever it is; folders can overlap, so each repo once
-    s_path=$({
-        [[ -n $s_repo ]] && echo "$s_repo"
-        find "${s_dirs[@]}" -maxdepth 3 -name '.git' | xargs -I{} dirname {}
-    } | awk '!seen[$0]++' | fzf --height 50% --reverse)
+    s_path=$(list | fzf --height 50% --reverse --header 'ctrl-x remove' \
+        --bind "ctrl-x:execute-silent('$0' --forget {})+reload('$0' --list)")
+    [[ -n $s_path ]] && remember "$s_path"
 fi
 
 if [[ -z $s_path ]]; then
@@ -55,7 +58,7 @@ if [[ -z $TMUX ]] && [[ -z $tmux_running ]]; then
     exit 0
 fi
 
-if ! tmux has-session -t "$s_name" 2> /dev/null; then
+if ! tmux has-session -t "=$s_name" 2> /dev/null; then
     tmux new-session -ds "$s_name" -c "$s_path"
 fi
 
