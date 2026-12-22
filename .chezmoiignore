@@ -13,4 +13,5 @@ bin
 # Windows-only
 Documents
 AppData
+.config/cs2
 {{ end }}
